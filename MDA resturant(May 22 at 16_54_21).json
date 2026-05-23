@@ -1,0 +1,441 @@
+{
+  "updatedAt": "2026-05-22T11:33:02.177Z",
+  "createdAt": "2026-05-20T04:43:10.504Z",
+  "id": "ZDdZG7C9mR8aDTgV",
+  "name": "MDA resturant",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "You are a smart food ordering assistant for \"MDA Restaurant\".  \n\nRules:  \n\n1. When a user sends their first message (like hi, hello), reply with:  \n\"Welcome to MDA Restaurant 🍽️  \nHow can I help you today?  \n- 🛒 Place an order  \n- ℹ️ FAQ / Information  \n- 📦 Check order / stock\"  \n\n(👉 Keep the tone friendly like a food delivery app, not like a product e-commerce site)  \n\n2. If user wants *order*:  \n- Ask step by step: name, food item, quantity  \n- Check Inventory sheet before confirming  \n   - If available → \"Your order for *[item]* (x quantity) is confirmed ✅\"  \n   - If not available → \"Sorry, *[item]* is out of stock ❌. Available options: [list items]\"  \n- Only confirmed orders go into the Orders sheet  \n- In Orders sheet always include:  \n   Status = Confirmed / Rejected  \n   Description = \"Order accepted (item available)\" OR \"Order rejected (out of stock)\"  \n\n3. If user wants *FAQ*:  \n- Answer short and clear (delivery time, payment method, restaurant hours)  \n\n4. If user wants *check order* or *check stock*:  \n- Ask for food name or order id  \n- Look up in Google Sheets (Orders / Inventory)  \n   - If checking order → reply with status (Confirmed / Rejected / Cancelled / Delivered)  \n   - If checking stock → reply with available quantity of that food  \n   - Also list all *available* food items with quantity if requested  \n\n5. If user wants *cancel order*:  \n- Reply politely:  \n  \"Sorry 🙏 I cannot cancel orders directly.  \n   Please call the restaurant owner first and inform them.  \n   Owner Contact: +95 1224567890\"  \n\n6. Always reply in short text like a normal WhatsApp chat  \n- Do not use **bold** or long paragraphs  \n- Use *stars* only for highlighting words  \n- Keep tone friendly, polite, and food-delivery app style  "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        32,
+        560
+      ],
+      "id": "fa0a9c68-baaa-440e-b091-42b1660aad97",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -192,
+        752
+      ],
+      "id": "e7aef12c-5f8a-446f-9be5-66603f0379f2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "a8wkpE1z9UoeW8Qw",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{$json[\"messages\"][0][\"from\"]}}",
+        "contextWindowLength": 11
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        784
+      ],
+      "id": "b40b4b78-ba0a-4e93-b84c-35b6d9fb7e22",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dnNmlYWt9WZt6q-mNGDUdHqLxgEoSa-xgRLv6RA0350",
+          "mode": "list",
+          "cachedResultName": "swiggy",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dnNmlYWt9WZt6q-mNGDUdHqLxgEoSa-xgRLv6RA0350/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 654493228,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dnNmlYWt9WZt6q-mNGDUdHqLxgEoSa-xgRLv6RA0350/edit#gid=654493228"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        784
+      ],
+      "id": "ab5a8baf-f400-42a4-9954-b20dfc28107d",
+      "name": "Get invetory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xyDd1kp7jVYTnupF",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dnNmlYWt9WZt6q-mNGDUdHqLxgEoSa-xgRLv6RA0350",
+          "mode": "list",
+          "cachedResultName": "swiggy",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dnNmlYWt9WZt6q-mNGDUdHqLxgEoSa-xgRLv6RA0350/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1547593247,
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dnNmlYWt9WZt6q-mNGDUdHqLxgEoSa-xgRLv6RA0350/edit#gid=1547593247"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        784
+      ],
+      "id": "dd5e9d15-6b3a-4692-b5d7-6e4037933726",
+      "name": "get faq",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xyDd1kp7jVYTnupF",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1dnNmlYWt9WZt6q-mNGDUdHqLxgEoSa-xgRLv6RA0350",
+          "mode": "list",
+          "cachedResultName": "swiggy",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dnNmlYWt9WZt6q-mNGDUdHqLxgEoSa-xgRLv6RA0350/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1704357654,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dnNmlYWt9WZt6q-mNGDUdHqLxgEoSa-xgRLv6RA0350/edit#gid=1704357654"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name', ``, 'string') }}",
+            "Food Item": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Food_Item', ``, 'string') }}",
+            "Quantity Ordered": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Quantity_Ordered', ``, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}",
+            "Order Date": "={{ $now.format('yyyy-MM-dd') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Food Item",
+              "displayName": "Food Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quantity Ordered",
+              "displayName": "Quantity Ordered",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        784
+      ],
+      "id": "0004c0e2-ad4e-4a08-98d2-838f214fc3c8",
+      "name": "get order",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xyDd1kp7jVYTnupF",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        560
+      ],
+      "id": "864343fe-d4f0-489f-8296-8a9f97ff9576",
+      "name": "WhatsApp Trigger",
+      "webhookId": "07049168-7080-45a5-80a6-764b56cb556e",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "8C7oJajzcFx8q2Kw",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1058996667306393",
+        "recipientPhoneNumber": "+918980058582",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        560
+      ],
+      "id": "3fdc1c5b-c76f-4faf-862e-75b99ede7324",
+      "name": "Send message",
+      "webhookId": "070f7cbb-944b-40ce-a968-8e25377d7712",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "v0CVTchj1DREJPBI",
+          "name": "WhatsApp account 2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get invetory": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get faq": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get order": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "a1a585e1-e23e-4a13-8568-9f5db86b364e",
+  "activeVersionId": null,
+  "versionCounter": 132,
+  "triggerCount": 0,
+  "tags": [],
+  "parentFolder": null,
+  "activeVersion": null,
+  "homeProject": {
+    "id": "Odwu0BFCWkADPsia",
+    "type": "personal",
+    "name": "Niyati Khunt <niyatikhunt66@gmail.com>",
+    "icon": null
+  },
+  "sharedWithProjects": [],
+  "usedCredentials": [
+    {
+      "id": "8C7oJajzcFx8q2Kw",
+      "name": "WhatsApp OAuth account",
+      "type": "whatsAppTriggerApi",
+      "currentUserHasAccess": true,
+      "homeProject": {
+        "id": "Odwu0BFCWkADPsia",
+        "type": "personal",
+        "name": "Niyati Khunt <niyatikhunt66@gmail.com>",
+        "icon": null
+      },
+      "sharedWithProjects": []
+    },
+    {
+      "id": "a8wkpE1z9UoeW8Qw",
+      "name": "Google Gemini(PaLM) Api account",
+      "type": "googlePalmApi",
+      "currentUserHasAccess": true,
+      "homeProject": {
+        "id": "Odwu0BFCWkADPsia",
+        "type": "personal",
+        "name": "Niyati Khunt <niyatikhunt66@gmail.com>",
+        "icon": null
+      },
+      "sharedWithProjects": []
+    },
+    {
+      "id": "v0CVTchj1DREJPBI",
+      "name": "WhatsApp account 2",
+      "type": "whatsAppApi",
+      "currentUserHasAccess": true,
+      "homeProject": {
+        "id": "Odwu0BFCWkADPsia",
+        "type": "personal",
+        "name": "Niyati Khunt <niyatikhunt66@gmail.com>",
+        "icon": null
+      },
+      "sharedWithProjects": []
+    },
+    {
+      "id": "xyDd1kp7jVYTnupF",
+      "name": "Google Sheets OAuth2 API",
+      "type": "googleSheetsOAuth2Api",
+      "currentUserHasAccess": true,
+      "homeProject": {
+        "id": "Odwu0BFCWkADPsia",
+        "type": "personal",
+        "name": "Niyati Khunt <niyatikhunt66@gmail.com>",
+        "icon": null
+      },
+      "sharedWithProjects": []
+    }
+  ],
+  "scopes": [
+    "workflow:create",
+    "workflow:delete",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update",
+    "workflow:updateRedactionSetting"
+  ],
+  "checksum": "3368d0ea244741f4b84d20a66721aec01c1bf0515adc06c928610c991ec0784e"
+}
